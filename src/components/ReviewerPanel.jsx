@@ -46,6 +46,14 @@ export default function ReviewerPanel({
         </div>
         <div className="scanbar">
           <div className={`scanbar-fill ${kind}`} style={{ width: `${Math.min(100, scanFrac * 100)}%` }} />
+          <span
+            className={`scanbar-horse ${done ? 'finished' : ''}`}
+            style={{ left: `${Math.min(100, scanFrac * 100)}%` }}
+            title={done ? 'At the finish line' : `${scanVerb}… ${Math.round(scanFrac * 100)}%`}
+            aria-hidden="true"
+          >
+            🐎
+          </span>
         </div>
       </div>
 
