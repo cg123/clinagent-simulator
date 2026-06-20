@@ -4,6 +4,7 @@ import { formatDuration } from './engine/scoring.js'
 import ReviewerPanel from './components/ReviewerPanel.jsx'
 import Scoreboard from './components/Scoreboard.jsx'
 import QCDocument from './components/QCDocument.jsx'
+import EscapeAnalysis from './components/EscapeAnalysis.jsx'
 
 const AGENT_COMPRESS = 0.1 // agent streams its findings across first 10% of the race (display only)
 
@@ -21,11 +22,12 @@ export default function App() {
 
   const sim = useMemo(() => runSkill(skillId, { humanSeed }), [skillId, humanSeed])
   const meta = sim.meta
+  const isEscape = meta.kind === 'escape-analysis'
 
   const totalUnits = meta.totalUnits
-  const humanElapsed = sim.human.result.elapsedSec
+  const humanElapsed = isEscape ? 0 : sim.human.result.elapsedSec
   const agentWindow = humanElapsed * AGENT_COMPRESS
-  const agentFindings = sim.agent.result.findings
+  const agentFindings = isEscape ? [] : sim.agent.result.findings
   const N = agentFindings.length
 
   // ---- animation loop -----------------------------------------------------
@@ -90,8 +92,8 @@ export default function App() {
   const agentCurrentUnit = Math.min(totalUnits, Math.round(agentScanFrac * totalUnits))
   const agentDone = finished || vclock >= agentWindow
 
-  const humanShown = sim.human.result.findings.filter((f) => finished || vclock >= f.t)
-  const humanFP = sim.human.result.falsePositives.filter((f) => finished || vclock >= f.t)
+  const humanShown = isEscape ? [] : sim.human.result.findings.filter((f) => finished || vclock >= f.t)
+  const humanFP = isEscape ? [] : sim.human.result.falsePositives.filter((f) => finished || vclock >= f.t)
   const humanScanFrac = finished ? 1 : Math.min(1, vclock / humanElapsed)
   const humanCurrentUnit = Math.min(totalUnits, Math.round(humanScanFrac * totalUnits))
 
@@ -113,6 +115,36 @@ export default function App() {
         </div>
       </header>
 
+      {isEscape ? (
+        <>
+          <section className="controls">
+            <label className="skill-pick">
+              skill&nbsp;
+              <select value={skillId} onChange={(e) => changeSkill(e.target.value)}>
+                {SKILL_LIST.map((s) => (
+                  <option key={s.id} value={s.id}>{s.name}</option>
+                ))}
+              </select>
+            </label>
+            <span className="esc-controls-hint">
+              Interactive Monte-Carlo — drag ρ to see what an exact cell-differ structurally cannot catch.
+            </span>
+          </section>
+          <EscapeAnalysis />
+          <footer className="footer">
+            Simulator of ClinAgent (Jaime Yan, medRxiv 2026) · {meta.name} · the escape-rate model complements the race:
+            the race shows recall against divergences; this shows the divergence-free failures a differ cannot see.
+          </footer>
+        </>
+      ) : (
+        renderRaceUI()
+      )}
+    </div>
+  )
+
+  function renderRaceUI() {
+    return (
+      <>
       <section className="controls">
         <label className="skill-pick">
           skill&nbsp;
@@ -203,8 +235,9 @@ export default function App() {
         items. The data + skill layers are pluggable — additional skills or real CDISC Pilot01 artifacts can be added
         without touching the UI.
       </footer>
-    </div>
-  )
+      </>
+    )
+  }
 }
 
 function VerdictBanner({ sim }) {
