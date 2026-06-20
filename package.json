@@ -1,0 +1,23 @@
+{
+  "name": "clinagent-simulator",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Side-by-side simulator: a human reviewer vs ClinAgent SK-005 (SAS Log Review)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.10"
+  },
+  "allowScripts": {
+    "esbuild@0.21.5": true
+  }
+}
